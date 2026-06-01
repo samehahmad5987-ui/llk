@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Shop — Sparkleaf Matcha Energy</title>
+  <link rel="stylesheet" href="shared.css"/>
+  <style>
+    /* ── SHOP HERO ─────────────────────────────────────────── */
+    .shop-hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;background:#0e1f0a}
+    .shop-hero-slides{position:absolute;inset:0;z-index:0}
+    .shop-hero-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
+    .shop-hero-slide.active{opacity:1}
+    .shop-hero-slide img{width:100%;height:100%;object-fit:cover;object-position:center}
+    .shop-hero-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(to right,rgba(8,20,6,0.8) 0%,rgba(8,20,6,0.4) 55%,rgba(8,20,6,0.1) 100%)}
+    .shop-hero-content{position:relative;z-index:3;padding:160px 80px 100px;max-width:1200px;margin:0 auto;width:100%}
+    .shop-hero-label{font-size:11px;font-weight:700;letter-spacing:0.28em;text-transform:uppercase;color:rgba(168,224,128,0.9);margin-bottom:20px;display:block}
+    .shop-hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(44px,7vw,88px);font-weight:600;line-height:1.06;color:#fff;letter-spacing:-0.01em;margin:0 0 24px;max-width:760px;text-shadow:0 2px 40px rgba(0,0,0,0.6)}
+    .shop-hero-title em{color:#b8f080;font-style:italic}
+    .shop-hero-sub{font-size:18px;color:rgba(255,255,255,0.72);max-width:460px;line-height:1.75;font-weight:300}
+    .shop-hero-dots{position:absolute;bottom:40px;left:80px;z-index:5;display:flex;gap:10px}
+    .shop-hero-dot{width:28px;height:3px;border-radius:3px;background:rgba(255,255,255,0.3);cursor:pointer;transition:background 0.3s,width 0.3s}
+    .shop-hero-dot.active{background:#a8e080;width:44px}
+    .shop-hero-arrow{
+      position:absolute;top:50%;transform:translateY(-50%);z-index:5;
+      width:52px;height:52px;border-radius:50%;
+      background:rgba(0,0,0,0.3);border:1.5px solid rgba(255,255,255,0.2);
+      backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;
+      cursor:pointer;transition:all 0.25s;color:#fff;
+    }
+    .shop-hero-arrow:hover{background:rgba(168,224,128,0.3);border-color:rgba(168,224,128,0.6);transform:translateY(-50%) scale(1.08)}
+    .shop-hero-arrow svg{width:22px;height:22px}
+    .shop-hero-arrow-left{left:28px}.shop-hero-arrow-right{right:28px}
+    @media(max-width:768px){.shop-hero-content{padding:120px 24px 80px}.shop-hero-dots{left:24px}.shop-hero-arrow{width:40px;height:40px}}
+
+    /* ── TICKER ─────────────────────────────────────────── */
+    .ticker-wrap{overflow:hidden;background:#1a3010;padding:14px 0;position:relative;z-index:1}
+    .ticker{display:flex;gap:0;white-space:nowrap;animation:ticker-scroll 30s linear infinite}
+    .ticker span{font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.75);padding:0 8px}
+    .ticker .sep{color:#a8e080;padding:0 12px;font-size:8px;vertical-align:middle}
+    @keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+    /* ── FILTER BAR ─────────────────────────────────────── */
+    .filter-bar{background:#fff;border-bottom:1px solid rgba(74,124,64,0.1);padding:18px 0;position:sticky;top:72px;z-index:50}
+    .filter-inner{max-width:1200px;margin:0 auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .filter-tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .filter-tab{font-size:12px;font-weight:500;letter-spacing:0.06em;padding:8px 18px;border-radius:30px;border:1.5px solid rgba(74,124,64,0.2);background:transparent;color:var(--text-muted);cursor:pointer;transition:all 0.25s;font-family:var(--font-sans)}
+    .filter-tab:hover,.filter-tab.active{background:var(--matcha-deep);color:#fff;border-color:var(--matcha-deep)}
+    .filter-count{font-size:12px;font-weight:500;color:var(--text-muted);white-space:nowrap}
+
+    /* ── PRODUCTS GRID ──────────────────────────────────── */
+    .shop-section{padding:72px 0 120px;background:var(--cream)}
+    .products-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+    @media(max-width:1100px){.products-grid{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:780px){.products-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:480px){.products-grid{grid-template-columns:1fr}}
+
+    /* ── PRODUCT CARD ───────────────────────────────────── */
+    .product-card{background:#fff;border-radius:24px;border:1px solid rgba(74,124,64,0.09);overflow:hidden;transition:transform 0.4s cubic-bezier(0.16,1,0.3,1),box-shadow 0.4s;cursor:pointer}
+    .product-card:hover{transform:translateY(-10px);box-shadow:0 24px 64px rgba(46,90,37,0.18)}
+    .product-img-wrap{position:relative;aspect-ratio:0.82;overflow:hidden;background:var(--leaf-bg)}
+    .product-img-track{display:flex;width:100%;height:100%;transition:transform 0.45s cubic-bezier(0.4,0,0.2,1)}
+    .product-img-track img{width:100%;height:100%;object-fit:cover;object-position:center;flex-shrink:0;transition:transform 0.5s ease}
+    .product-card:hover .product-img-track img:first-child{transform:scale(1.04)}
+    .img-arrow{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.92);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10;opacity:0;transition:opacity 0.25s,transform 0.25s;box-shadow:0 4px 16px rgba(0,0,0,0.15)}
+    .img-arrow:hover{background:#fff;transform:translateY(-50%) scale(1.08)}
+    .img-arrow svg{width:14px;height:14px;color:var(--matcha-deep)}
+    .img-arrow.prev{left:10px}.img-arrow.next{right:10px}
+    .product-img-wrap:hover .img-arrow{opacity:1}
+    .img-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:5px;opacity:0;transition:opacity 0.25s}
+    .product-img-wrap:hover .img-dots{opacity:1}
+    .img-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.5);border:none;cursor:pointer;padding:0;transition:background 0.2s,transform 0.2s}
+    .img-dot.active{background:#fff;transform:scale(1.3)}
+    .product-badge{position:absolute;top:14px;left:14px;font-size:10px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;padding:4px 12px;border-radius:20px;z-index:5}
+    .badge-new{background:#a8e080;color:#1a3a12}
+    .badge-bestseller{background:#f5a87c;color:#5a1a00}
+    .badge-limited{background:#fce8ed;color:#8a2040}
+    .product-info{padding:20px 20px 24px}
+    .product-flavor-tag{font-size:10px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:8px;display:inline-block}
+    .tag-citrus{color:#c07010}.tag-mango{color:#b04010}.tag-strawberry{color:#b0306a}.tag-variety{color:#2e6e1a}.tag-matcha{color:#2e5a25}
+    .product-name{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--charcoal);line-height:1.2;margin-bottom:6px}
+    .product-desc{font-size:12.5px;font-weight:300;color:var(--text-muted);line-height:1.6;margin-bottom:14px}
+    .product-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .product-price{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--matcha-deep)}
+    .product-price-sub{font-size:11px;font-weight:400;color:var(--text-muted);display:block;line-height:1}
+    .product-add-btn{width:40px;height:40px;border-radius:50%;background:var(--matcha-deep);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.3s;box-shadow:0 4px 16px rgba(46,90,37,0.3);flex-shrink:0}
+    .product-add-btn:hover{background:var(--matcha);transform:scale(1.1);box-shadow:0 6px 24px rgba(46,90,37,0.45)}
+    .product-add-btn svg{width:18px;height:18px;color:#fff}
+    .product-card-link{text-decoration:none;color:inherit;display:block}
+    .product-card-link:hover .product-name{color:var(--matcha-deep)}
+    @media(max-width:960px){.filter-inner{flex-direction:column;align-items:flex-start}}
+
+    /* ── FOOTER ─────────────────────────────────────────── */
+    .footer{background:#0e1a0b;padding:72px 0 0}
+    .footer-top{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;gap:60px;padding-bottom:60px;border-bottom:1px solid rgba(255,255,255,0.08)}
+    .footer-logo{display:flex;align-items:center;margin-bottom:16px;text-decoration:none}
+    .footer-logo-img{height:48px;width:auto}
+    .footer-tagline-text{font-size:13px;font-weight:300;color:rgba(255,255,255,0.4);line-height:1.7;max-width:280px;margin-bottom:24px}
+    .footer-contact-block{display:flex;flex-direction:column;gap:10px}
+    .footer-contact-item{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,0.5);transition:color 0.25s;text-decoration:none}
+    .footer-contact-item:hover{color:#b8d9a4}
+    .footer-contact-item svg{width:14px;height:14px;flex-shrink:0;color:var(--matcha-light)}
+    .footer-col h4{font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.55);margin-bottom:18px}
+    .footer-col ul{display:flex;flex-direction:column;gap:12px}
+    .footer-col ul li a{font-size:14px;font-weight:300;color:rgba(255,255,255,0.5);transition:color 0.25s;text-decoration:none}
+    .footer-col ul li a:hover{color:#b8d9a4}
+    .footer-bottom{padding:24px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+    .footer-bottom p{font-size:12px;color:rgba(255,255,255,0.3)}
+    .footer-legal{display:flex;gap:20px}
+    .footer-legal a{font-size:12px;color:rgba(255,255,255,0.3);text-decoration:none;transition:color 0.25s}
+    .footer-legal a:hover{color:rgba(255,255,255,0.6)}
+    .footer-social{display:flex;gap:12px;margin-top:18px}
+    .footer-social a{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.5);transition:background 0.25s,color 0.25s;text-decoration:none}
+    .footer-social a:hover{background:var(--matcha);color:#fff;border-color:var(--matcha)}
+    .footer-social svg{width:16px;height:16px}
+    @media(max-width:960px){.footer-top{grid-template-columns:1fr 1fr;gap:40px}}
+    @media(max-width:600px){.footer-top{grid-template-columns:1fr}}
+
+    .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13px;letter-spacing:0.05em;padding:12px 26px;border-radius:50px;transition:var(--transition);text-decoration:none;cursor:pointer;border:none}
+    .btn-sm{padding:9px 20px;font-size:12px}
+    .nav-cta{background:var(--matcha);color:#fff!important;font-weight:600;font-size:12px;letter-spacing:0.06em;padding:9px 20px;border-radius:30px;box-shadow:0 2px 12px rgba(74,124,64,0.3);transition:var(--transition)}
+    .nav-cta:hover{background:var(--matcha-deep)!important;transform:translateY(-1px)}
+  </style>
+</head>
+<body>
+<div class="petal-field" id="petalField" aria-hidden="true"></div>
+
+<!-- NAV -->
+<nav class="nav" id="mainNav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <img src="1780213439924_Sparkleaf_Logo_DarkGreen_PNG.png" alt="Sparkleaf" style="height:40px;width:auto"/>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html" class="nav-link">Home</a></li>
+      <li><a href="shop.html" class="nav-link active">Shop</a></li>
+      <li><a href="about.html" class="nav-link">About</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="partnership.html" class="btn btn-sm nav-cta" style="display:flex;align-items:center;gap:7px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        Partner With Us
+      </a>
+      <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<!-- SHOP HERO — 7 slides -->
+<section class="shop-hero" id="shopHeroSection">
+  <div class="shop-hero-slides">
+    <!-- Slide 0: All 3 cans equal studio, beige -->
+    <div class="shop-hero-slide active" id="shop-slide-bg-0">
+      <img src="1780213439917_openart-gpt-image-2-edit-1_1780174845709_b58aa124.png" alt="Sparkleaf all three flavors"/>
+    </div>
+    <!-- Slide 1: YETI cooler outdoor lifestyle -->
+    <div class="shop-hero-slide" id="shop-slide-bg-1">
+      <img src="1780213439934_openart-gpt-image-2-edit-1_1780176889535_937ca5a3.png" alt="Sparkleaf in YETI cooler"/>
+    </div>
+    <!-- Slide 2: Hand grabbing can from cooler -->
+    <div class="shop-hero-slide" id="shop-slide-bg-2">
+      <img src="1780213439935_openart-gpt-image-2-edit-1_1780176864928_6a36a84f.png" alt="Grabbing Sparkleaf from cooler"/>
+    </div>
+    <!-- Slide 3: Three cans on ice dramatic -->
+    <div class="shop-hero-slide" id="shop-slide-bg-3">
+      <img src="1780213439942_openart-gpt-image-2-edit-1_1780174062756_3a89f735.png" alt="Sparkleaf on ice"/>
+    </div>
+    <!-- Slide 4: Three cans in fridge -->
+    <div class="shop-hero-slide" id="shop-slide-bg-4">
+      <img src="1780213439913_openart-gpt-image-2-edit-1_1780174842433_3ac1c040.png" alt="Sparkleaf cans in fridge"/>
+    </div>
+    <!-- Slide 5: Citrus centered hero -->
+    <div class="shop-hero-slide" id="shop-slide-bg-5">
+      <img src="1780213439915_openart-gpt-image-2-edit-1_1780174810107_fe0e36a1.png" alt="Sparkleaf Citrus centered"/>
+    </div>
+    <!-- Slide 6: Pilates studio 3 cans -->
+    <div class="shop-hero-slide" id="shop-slide-bg-6">
+      <img src="1780213439910_openart-gpt-image-2-edit-1_1780174698597_64a7aa95.png" alt="Sparkleaf in pilates studio"/>
+    </div>
+  </div>
+  <div class="shop-hero-overlay"></div>
+
+  <div class="shop-hero-content">
+    <span class="shop-hero-label">Matcha-Powered · Healthy Energy</span>
+    <h1 class="shop-hero-title">Shop<br><em>Sparkleaf</em></h1>
+    <p class="shop-hero-sub">Three flavors. One mission. Real energy that works with your body, not against it.</p>
+  </div>
+
+  <button class="shop-hero-arrow shop-hero-arrow-left" id="shopPrev" aria-label="Previous slide">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <button class="shop-hero-arrow shop-hero-arrow-right" id="shopNext" aria-label="Next slide">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+  <div class="shop-hero-dots" id="shopDots">
+    <div class="shop-hero-dot active"></div>
+    <div class="shop-hero-dot"></div>
+    <div class="shop-hero-dot"></div>
+    <div class="shop-hero-dot"></div>
+    <div class="shop-hero-dot"></div>
+    <div class="shop-hero-dot"></div>
+    <div class="shop-hero-dot"></div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var total=7,current=0,timer;
+  function go(n){
+    document.getElementById('shop-slide-bg-'+current).classList.remove('active');
+    document.querySelectorAll('#shopDots .shop-hero-dot')[current].classList.remove('active');
+    current=(n+total)%total;
+    document.getElementById('shop-slide-bg-'+current).classList.add('active');
+    document.querySelectorAll('#shopDots .shop-hero-dot')[current].classList.add('active');
+    clearInterval(timer);timer=setInterval(function(){go(current+1)},5500);
+  }
+  document.getElementById('shopPrev').addEventListener('click',function(){go(current-1)});
+  document.getElementById('shopNext').addEventListener('click',function(){go(current+1)});
+  document.querySelectorAll('#shopDots .shop-hero-dot').forEach(function(d,i){d.addEventListener('click',function(){go(i)})});
+  window._shopCurrentSlide=0;
+  timer=setInterval(function(){go(current+1)},5500);
+})();
+</script>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span>All Natural Ingredients</span><span class="sep">●</span>
+    <span>Premium 2g Matcha</span><span class="sep">●</span>
+    <span>L-Theanine</span><span class="sep">●</span>
+    <span>Smooth Focus</span><span class="sep">●</span>
+    <span>Enriched Natural Vitamins</span><span class="sep">●</span>
+    <span>Non-GMO</span><span class="sep">●</span>
+    <span>No Additive Sugar</span><span class="sep">●</span>
+    <span>Low Calorie</span><span class="sep">●</span>
+    <span>All Natural Ingredients</span><span class="sep">●</span>
+    <span>Premium 2g Matcha</span><span class="sep">●</span>
+    <span>L-Theanine</span><span class="sep">●</span>
+    <span>Smooth Focus</span><span class="sep">●</span>
+    <span>Enriched Natural Vitamins</span><span class="sep">●</span>
+    <span>Non-GMO</span><span class="sep">●</span>
+    <span>No Additive Sugar</span><span class="sep">●</span>
+    <span>Low Calorie</span><span class="sep">●</span>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <div class="filter-inner">
+    <div class="filter-tabs">
+      <button class="filter-tab active" data-filter="all">All Products</button>
+      <button class="filter-tab" data-filter="single">Single Cans</button>
+      <button class="filter-tab" data-filter="pack">Variety Packs</button>
+      <button class="filter-tab" data-filter="bundle">Bundles</button>
+    </div>
+    <div class="filter-count" id="productCount">8 products</div>
+  </div>
+</div>
+
+<!-- SHOP SECTION -->
+<section class="shop-section">
+  <div class="container">
+    <div class="products-grid" id="productsGrid">
+
+      <!-- Product 1: Citrus 4-Pack -->
+      <div class="product-card reveal-up" data-category="pack" data-delay="0">
+        <a href="product-detail.html?id=citrus-4pack" class="product-card-link">
+          <div class="product-img-wrap" data-carousel>
+            <div class="product-badge badge-bestseller">Best Seller</div>
+            <div class="product-img-track">
+              <img src="1780213439932_Sparleaf_Citrus_TempFinal.png" alt="Citrus 4-Pack"/>
+              <img src="1780213439913_openart-gpt-image-2-edit-1_1780174842433_3ac1c040.png" alt="In the fridge"/>
+              <img src="1780213439915_openart-gpt-image-2-edit-1_1780174810107_fe0e36a1.png" alt="All flavors"/>
+            </div>
+            <button class="img-arrow prev" aria-label="Prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+            <button class="img-arrow next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+            <div class="img-dots"><button class="img-dot active"></button><button class="img-dot"></button><button class="img-dot"></button></div>
+          </div>
+          <div class="product-info">
+            <span class="product-flavor-tag tag-citrus">Citrus · 4-Pack</span>
+            <div class="product-name">Matcha Citrus<br>4-Pack</div>
+            <div class="product-desc">Bright citrus with a clean matcha backbone — crisp, refreshing, and the perfect wake-up call.</div>
+            <div class="product-meta">
+              <div><span class="product-price">$21.99</span><span class="product-price-sub">$5.50/can · save 8%</span></div>
+              <button class="product-add-btn" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Product 2: Mango Peach 4-Pack -->
+      <div class="product-card reveal-up" data-category="pack" data-delay="60">
+        <a href="product-detail.html?id=mango-peach-4pack" class="product-card-link">
+          <div class="product-img-wrap" data-carousel>
+            <div class="product-img-track">
+              <img src="1780213439928_Sparkleaf_MangoPeach_TempFinal.png" alt="Mango Peach 4-Pack"/>
+              <img src="1780213439941_openart-1780176658_321b4e9a_1780176660850_a9a4ded1.png" alt="Student enjoying Mango Peach"/>
+              <img src="1780213439917_openart-gpt-image-2-edit-1_1780174845709_b58aa124.png" alt="All flavors"/>
+            </div>
+            <button class="img-arrow prev" aria-label="Prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+            <button class="img-arrow next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+            <div class="img-dots"><button class="img-dot active"></button><button class="img-dot"></button><button class="img-dot"></button></div>
+          </div>
+          <div class="product-info">
+            <span class="product-flavor-tag tag-mango">Mango Peach · 4-Pack</span>
+            <div class="product-name">Matcha Mango<br>Peach 4-Pack</div>
+            <div class="product-desc">Sun-ripened mango and sweet peach with premium matcha for a rich, sweet energy experience.</div>
+            <div class="product-meta">
+              <div><span class="product-price">$21.99</span><span class="product-price-sub">$5.50/can · save 8%</span></div>
+              <button class="product-add-btn" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Product 3: Strawberry Coconut 4-Pack -->
+      <div class="product-card reveal-up" data-category="pack" data-delay="120">
+        <a href="product-detail.html?id=strawberry-coconut-4pack" class="product-card-link">
+          <div class="product-img-wrap" data-carousel>
+            <div class="product-badge badge-new">New</div>
+            <div class="product-img-track">
+              <img src="1780213439930_Sparkleaf_StrawberryCoconut_TempFinal.png" alt="Strawberry Coconut 4-Pack"/>
+              <img src="1780213439935_openart-gpt-image-2-edit-1_1780176864928_6a36a84f.png" alt="Grab from cooler"/>
+              <img src="1780213439917_openart-gpt-image-2-edit-1_1780174845709_b58aa124.png" alt="All flavors"/>
+            </div>
+            <button class="img-arrow prev" aria-label="Prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+            <button class="img-arrow next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+            <div class="img-dots"><button class="img-dot active"></button><button class="img-dot"></button><button class="img-dot"></button></div>
+          </div>
+          <div class="product-info">
+            <span class="product-flavor-tag tag-strawberry">Strawberry Coconut · 4-Pack</span>
+            <div class="product-name">Matcha Strawberry<br>Coconut 4-Pack</div>
+            <div class="product-desc">Sweet coconut meets fresh strawberry in a smooth matcha blend — tropical energy in every sip.</div>
+            <div class="product-meta">
+              <div><span class="product-price">$21.99</span><span class="product-price-sub">$5.50/can · save 8%</span></div>
+              <button class="product-add-btn" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Product 4: Variety Pack -->
+      <div class="product-card reveal-up" data-category="pack" data-delay="180">
+        <a href="product-detail.html?id=variety-pack" class="product-card-link">
+          <div class="product-img-wrap" data-carousel>
+            <div class="product-badge badge-bestseller">Top Pick</div>
+            <div class="product-img-track">
+              <img src="1780213439915_openart-gpt-image-2-edit-1_1780174810107_fe0e36a1.png" alt="Variety Pack"/>
+              <img src="1780213439942_openart-gpt-image-2-edit-1_1780174062756_3a89f735.png" alt="On ice"/>
+              <img src="1780213439934_openart-gpt-image-2-edit-1_1780176889535_937ca5a3.png" alt="In YETI cooler"/>
+            </div>
+            <button class="img-arrow prev" aria-label="Prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+            <button class="img-arrow next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+            <div class="img-dots"><button class="img-dot active"></button><button class="img-dot"></button><button class="img-dot"></button></div>
+          </div>
+          <div class="product-info">
+            <span class="product-flavor-tag tag-variety">Variety · 6-Pack</span>
+            <div class="product-name">Sparkleaf<br>Variety 6-Pack</div>
+            <div class="product-desc">Try all three flavors — 2 of each. The perfect introduction to the full Sparkleaf lineup.</div>
+            <div class="product-meta">
+              <div><span class="product-price">$29.99</span><span class="product-price-sub">$5.00/can · save 10%</span></div>
+              <button class="product-add-btn" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Product 5: Single Citrus -->
+      <div class="product-card reveal-up" data-category="single" data-delay="0">
+        <a href="product-detail.html?id=citrus-single" class="product-card-link">
+          <div class="product-img-wrap" data-carousel>
+            <div class="product-img-track">
+              <img src="1780213439932_Sparleaf_Citrus_TempFinal.png" alt="Citrus Single"/>
+              <img src="1780213439908_openart-gpt-image-2-edit-1_1780174546174_9e34faff.png" alt="Active lifestyle"/>
+            </div>
+            <button class="img-arrow prev" aria-label="Prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+            <button class="img-arrow next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+            <div class="img-dots"><button class="img-dot active"></button><button class="img-dot"></button></div>
+          </div>
+          <div class="product-info">
+            <span class="product-flavor-tag tag-citrus">Citrus · Single</span>
+            <div class="product-name">Matcha Citrus<br>Single Can</div>
+            <div class="product-desc">Try your first Sparkleaf. Crisp, bright citrus powered by 120mg of natural matcha caffeine.</div>
+            <div class="product-meta">
+              <div><span class="product-price">$5.99</span></div>
+              <button class="product-add-btn" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Product 6: Single Strawberry Coconut -->
+      <div class="product-card reveal-up" data-category="single" data-delay="60">
+        <a href="product-detail.html?id=strawberry-single" class="product-card-link">
+          <div class="product-img-wrap" data-carousel>
+            <div class="product-img-track">
+              <img src="1780213439930_Sparkleaf_StrawberryCoconut_TempFinal.png" alt="Strawberry Coconut Single"/>
+              <img src="1780213439939_openart-1780176333_d38822e0_1780176338083_28fe9043.png" alt="Pilates lifestyle"/>
+            </div>
+            <button class="img-arrow prev" aria-label="Prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+            <button class="img-arrow next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+            <div class="img-dots"><button class="img-dot active"></button><button class="img-dot"></button></div>
+          </div>
+          <div class="product-info">
+            <span class="product-flavor-tag tag-strawberry">Strawberry Coconut · Single</span>
+            <div class="product-name">Matcha Strawberry<br>Coconut Single</div>
+            <div class="product-desc">Tropical sweetness and smooth matcha energy in one clean, refreshing can.</div>
+            <div class="product-meta">
+              <div><span class="product-price">$5.99</span></div>
+              <button class="product-add-btn" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Product 7: Single Mango Peach -->
+      <div class="product-card reveal-up" data-category="single" data-delay="120">
+        <a href="product-detail.html?id=mango-single" class="product-card-link">
+          <div class="product-img-wrap" data-carousel>
+            <div class="product-img-track">
+              <img src="1780213439928_Sparkleaf_MangoPeach_TempFinal.png" alt="Mango Peach Single"/>
+              <img src="1780213439906_openart-gpt-image-2-edit-1_1780174337015_c083f1b8.png" alt="Students with Sparkleaf"/>
+            </div>
+            <button class="img-arrow prev" aria-label="Prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+            <button class="img-arrow next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+            <div class="img-dots"><button class="img-dot active"></button><button class="img-dot"></button></div>
+          </div>
+          <div class="product-info">
+            <span class="product-flavor-tag tag-mango">Mango Peach · Single</span>
+            <div class="product-name">Matcha Mango<br>Peach Single</div>
+            <div class="product-desc">Rich, fruity sweetness from real mango and peach — powered by clean matcha energy.</div>
+            <div class="product-meta">
+              <div><span class="product-price">$5.99</span></div>
+              <button class="product-add-btn" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Product 8: Ultimate Bundle -->
+      <div class="product-card reveal-up" data-category="bundle" data-delay="180">
+        <a href="product-detail.html?id=ultimate-12pack" class="product-card-link">
+          <div class="product-img-wrap" data-carousel>
+            <div class="product-badge badge-limited">Best Value</div>
+            <div class="product-img-track">
+              <img src="1780213439934_openart-gpt-image-2-edit-1_1780176889535_937ca5a3.png" alt="Ultimate Bundle — YETI cooler full"/>
+              <img src="1780213439942_openart-gpt-image-2-edit-1_1780174062756_3a89f735.png" alt="On ice"/>
+              <img src="1780213439917_openart-gpt-image-2-edit-1_1780174845709_b58aa124.png" alt="All three flavors"/>
+            </div>
+            <button class="img-arrow prev" aria-label="Prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+            <button class="img-arrow next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+            <div class="img-dots"><button class="img-dot active"></button><button class="img-dot"></button><button class="img-dot"></button></div>
+          </div>
+          <div class="product-info">
+            <span class="product-flavor-tag tag-matcha">Ultimate Bundle</span>
+            <div class="product-name">Ultimate 12-Pack<br>Mixed Bundle</div>
+            <div class="product-desc">4 of each flavor. The full Sparkleaf experience — stock your fridge for two weeks.</div>
+            <div class="product-meta">
+              <div><span class="product-price">$39.99</span><span class="product-price-sub">$3.33/can · save 16%</span></div>
+              <button class="product-add-btn" aria-label="Add to cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+            </div>
+          </div>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand-col">
+        <a href="index.html" class="footer-logo">
+          <img src="1780213439926_Sparkleaf_Logo_White_PNG.png" alt="Sparkleaf" class="footer-logo-img" style="filter:brightness(0) invert(1);opacity:0.85"/>
+        </a>
+        <p class="footer-tagline-text">Matcha-powered healthy energy — clean, natural, and crafted for those who refuse to settle.</p>
+        <div class="footer-social">
+          <a href="https://www.tiktok.com/@spark_leaf?lang=en" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.15 8.15 0 004.77 1.52V6.76a4.85 4.85 0 01-1-.07z"/></svg>
+          </a>
+          <a href="#" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+        </div>
+        <div class="footer-contact-block" style="margin-top:18px">
+          <a href="tel:5512161346" class="footer-contact-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+            551-216-1346
+          </a>
+          <a href="mailto:sparkleafco@gmail.com" class="footer-contact-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            sparkleafco@gmail.com
+          </a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="shop.html">All Products</a></li>
+          <li><a href="shop.html?filter=single">Single Cans</a></li>
+          <li><a href="shop.html?filter=pack">Variety Packs</a></li>
+          <li><a href="shop.html?filter=bundle">Bundles</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="about.html">Our Story</a></li>
+          <li><a href="contact.html">Contact Us</a></li>
+          <li><a href="partnership.html">Wholesale</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Shipping Policy</a></li>
+          <li><a href="#">Returns</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Sparkleaf Co., Inc. All rights reserved.</p>
+      <div class="footer-legal"><a href="#">Privacy</a><a href="#">Terms</a></div>
+    </div>
+  </div>
+</footer>
+
+<script src="shared.js"></script>
+<script>
+/* IMAGE CAROUSEL */
+document.querySelectorAll('[data-carousel]').forEach(wrap => {
+  const track=wrap.querySelector('.product-img-track');
+  const imgs=track.querySelectorAll('img');
+  const dots=wrap.querySelectorAll('.img-dot');
+  const prevBtn=wrap.querySelector('.prev');
+  const nextBtn=wrap.querySelector('.next');
+  let current=0;
+  function goTo(idx){
+    current=(idx+imgs.length)%imgs.length;
+    track.style.transform=`translateX(-${current*100}%)`;
+    dots.forEach((d,i)=>d.classList.toggle('active',i===current));
+  }
+  prevBtn?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();goTo(current-1)});
+  nextBtn?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();goTo(current+1)});
+  dots.forEach((d,i)=>d.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();goTo(i)}));
+});
+/* FILTER TABS */
+const tabs=document.querySelectorAll('.filter-tab');
+const cards=document.querySelectorAll('.product-card');
+const countEl=document.getElementById('productCount');
+tabs.forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    tabs.forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    const filter=tab.dataset.filter;
+    let visible=0;
+    cards.forEach(card=>{
+      const show=filter==='all'||card.dataset.category===filter;
+      card.style.display=show?'':'none';
+      if(show)visible++;
+    });
+    countEl.textContent=`${visible} product${visible!==1?'s':''}`;
+  });
+});
+/* ADD TO CART */
+document.querySelectorAll('.product-add-btn').forEach(btn=>{
+  btn.addEventListener('click',e=>{
+    e.preventDefault();e.stopPropagation();
+    btn.style.background='#4a7c40';
+    btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:18px;height:18px;color:#fff"><polyline points="20 6 9 17 4 12"/></svg>';
+    setTimeout(()=>{
+      btn.style.background='';
+      btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;color:#fff"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+    },1500);
+  });
+});
+</script>
+</body>
+</html>
